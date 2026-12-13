@@ -1,12 +1,12 @@
 # SDU-Beamer-Theme-Next
 
-[![Build](https://img.shields.io/github/actions/workflow/status/zghehejun233/SDU-Beamer-Theme-Next/online_compile.yml?branch=dev)](https://github.com/zghehejun233/SDU-Beamer-Theme-Next/actions/workflows/online_compile.yml)
+[![Build](https://img.shields.io/github/actions/workflow/status/zghehejun233/SDU-Beamer-Theme-Next/online_compile.yml?branch=main)](https://github.com/zghehejun233/SDU-Beamer-Theme-Next/actions/workflows/online_compile.yml)
 [![License](https://img.shields.io/github/license/zghehejun233/SDU-Beamer-Theme-Next)](LICENSE)
-[![Last commit](https://img.shields.io/github/last-commit/zghehejun233/SDU-Beamer-Theme-Next/dev)](https://github.com/zghehejun233/SDU-Beamer-Theme-Next/commits/dev)
+[![Last commit](https://img.shields.io/github/last-commit/zghehejun233/SDU-Beamer-Theme-Next/main)](https://github.com/zghehejun233/SDU-Beamer-Theme-Next/commits/main)
 ![Engine](https://img.shields.io/badge/engine-LuaLaTeX-blue)
 
-> **dev 分支**：Moloch / Jacquenetta 极简学术风精雕版。标准 Beamer 五文件模块化架构、跨平台字体自动探测、**Fira Math** 数学协调、左竖条轻量 Callout、浅色章节页（可选深色）与开箱即编译体验。
-> 如需经典稳定版，请切换到 `main` 分支。
+> **主风格**：Moloch / Jacquenetta 极简学术风精雕版。标准 Beamer 五文件模块化架构、跨平台字体自动探测、**Fira Math** 数学协调、左竖条轻量 Callout、`piton` 亮色代码卡片、浅色章节页（可选深色）与开箱即编译体验。
+> 如需经典传统版式，可参考上游 [ShinoharaHaruna/SDU-Beamer-Theme](https://github.com/ShinoharaHaruna/SDU-Beamer-Theme) 的 `main` 分支。
 
 SDU 的 Beamer 主题，用于学术报告、论文和演讲。
 
@@ -80,7 +80,7 @@ VS Code `LaTeX Workshop` 用户可配置 `lualatex -> biber -> lualatex * 2` rec
 
 ## 字体
 
-`dev` 分支不随仓库分发大体积字体，开箱自动探测系统与 TeX Live 字体：
+本仓库不随仓库分发大体积字体，开箱自动探测系统与 TeX Live 字体：
 - **拉丁文**：`Fira Sans` / `Fira Mono`（TeX Live 内置，自动回退 `Inter` / `Helvetica Neue`）
 - **数学**：`Fira Math`（TeX Live 内置，可通过 `mathfont=cm` 切回 Computer Modern）
 - **中文**：`Noto Sans CJK SC` $\rightarrow$ `Source Han Sans SC` $\rightarrow$ `PingFang SC` $\rightarrow$ `Microsoft YaHei` $\rightarrow$ `FandolHei`（统一 `Scale=0.92` 对齐西文视觉体量）

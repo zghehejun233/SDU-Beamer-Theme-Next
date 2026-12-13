@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 打包 SDU-Beamer-Theme-Next (dev) 为可上传 Overleaf 的 zip
+# 打包 SDU-Beamer-Theme-Next 为可上传 Overleaf 的 zip
 #
 # 用法:
 #   ./pack_overleaf.sh              精简包（默认）: 面向免费版 Overleaf (LuaLaTeX + Fandol 兜底)
@@ -45,7 +45,7 @@ if [[ $FULL -eq 1 ]]; then
 else
     cat > "$PKG/slide.tex" <<'EOF'
 % !TeX program = lualatex
-% SDU-Beamer-Theme-Next (dev) -- 精简示例 (面向 Overleaf，Compiler 请选 LuaLaTeX)
+% SDU-Beamer-Theme-Next -- 精简示例 (面向 Overleaf，Compiler 请选 LuaLaTeX)
 \documentclass[aspectratio=169]{beamer}
 
 \usetheme{SDU}

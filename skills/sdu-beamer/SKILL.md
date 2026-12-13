@@ -1,6 +1,6 @@
 ---
 name: sdu-beamer
-description: Author, style, diagram, and visually verify LaTeX Beamer presentations using SDU-Beamer-Theme-Next (dev branch). Use when writing or editing SDU Beamer slides, customizing theme options or color tokens, drawing TikZ/PGFPlots diagrams, embedding piton code cards, or compiling and inspecting PDF slide output.
+description: Author, style, diagram, and visually verify LaTeX Beamer presentations using SDU-Beamer-Theme-Next. Use when writing or editing SDU Beamer slides, customizing theme options or color tokens, drawing TikZ/PGFPlots diagrams, embedding piton code cards, or compiling and inspecting PDF slide output.
 ---
 
 # SDU-Beamer-Theme-Next Skill

@@ -1,12 +1,12 @@
 # SDU-Beamer-Theme-Next
 
-[![Build](https://img.shields.io/github/actions/workflow/status/zghehejun233/SDU-Beamer-Theme-Next/online_compile.yml?branch=dev)](https://github.com/zghehejun233/SDU-Beamer-Theme-Next/actions/workflows/online_compile.yml)
+[![Build](https://img.shields.io/github/actions/workflow/status/zghehejun233/SDU-Beamer-Theme-Next/online_compile.yml?branch=main)](https://github.com/zghehejun233/SDU-Beamer-Theme-Next/actions/workflows/online_compile.yml)
 [![License](https://img.shields.io/github/license/zghehejun233/SDU-Beamer-Theme-Next)](LICENSE)
-[![Last commit](https://img.shields.io/github/last-commit/zghehejun233/SDU-Beamer-Theme-Next/dev)](https://github.com/zghehejun233/SDU-Beamer-Theme-Next/commits/dev)
+[![Last commit](https://img.shields.io/github/last-commit/zghehejun233/SDU-Beamer-Theme-Next/main)](https://github.com/zghehejun233/SDU-Beamer-Theme-Next/commits/main)
 ![Engine](https://img.shields.io/badge/engine-LuaLaTeX-blue)
 
-> **dev branch**: Refined Moloch / Jacquenetta minimalist academic redesign — 5-file modular Beamer architecture, cross-platform font auto-detection, **Fira Math** typography, unified left-bar callouts, light-tinted section dividers (optional dark), and out-of-the-box LuaLaTeX compilation.
-> For the classic stable track, switch to `main`.
+> **Primary Theme**: Refined Moloch / Jacquenetta minimalist academic redesign — 5-file modular Beamer architecture, cross-platform font auto-detection, **Fira Math** typography, unified left-bar callouts, `piton` light code cards, light-tinted section dividers (optional dark), and out-of-the-box LuaLaTeX compilation.
+> For the classic legacy layout, see `main` on [ShinoharaHaruna/SDU-Beamer-Theme](https://github.com/ShinoharaHaruna/SDU-Beamer-Theme).
 
 An SDU Beamer theme for academic talks, thesis defenses, and presentations.
 
@@ -70,7 +70,7 @@ lualatex slide.tex
 
 ## Fonts
 
-No large font binaries are bundled on `dev`. The theme auto-detects system and TeX Live fonts out of the box:
+No large font binaries are bundled in this repository. The theme auto-detects system and TeX Live fonts out of the box:
 - **Latin**: `Fira Sans` / `Fira Mono` (bundled in TeX Live, falling back to `Inter` / `Helvetica Neue`)
 - **Math**: `Fira Math` (bundled in TeX Live; pass `mathfont=cm` to revert to Computer Modern)
 - **Chinese**: `Noto Sans CJK SC` $\rightarrow$ `Source Han Sans SC` $\rightarrow$ `PingFang SC` $\rightarrow$ `Microsoft YaHei` $\rightarrow$ `FandolHei` (`Scale=0.92`)

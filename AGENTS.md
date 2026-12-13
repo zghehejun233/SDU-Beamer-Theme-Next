@@ -1,4 +1,4 @@
-# AGENTS.md — SDU-Beamer-Theme-Next (`dev`)
+# AGENTS.md — SDU-Beamer-Theme-Next
 
 - **Skill**: Read `skills/sdu-beamer/SKILL.md` before authoring or modifying slides, theme `.sty` files, TikZ/PGFPlots diagrams, or `piton` code cards.
 - **Engine & Build**: Always compile with `latexmk` (configured in `.latexmkrc` for `LuaLaTeX` + `biber`). Do not use `xeCJK` or `bibtex`.
