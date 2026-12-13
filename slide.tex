@@ -1,49 +1,37 @@
 % !TeX program = lualatex
 %
-% dev 分支 / dev branch: 现代化重设计, 吸收 Moloch 与 Jacquenetta 的
-% 设计语言, 与 main 分支的经典版主题并行维护.
-% Modernized redesign on dev: design language absorbed from Moloch and
-% Jacquenetta, maintained in parallel with the classic theme on main.
+% dev 分支 / dev branch: Moloch / Jacquenetta 极简学术风精雕版
+% 推荐编译 / Recommended toolchain: latexmk (自动执行 lualatex -> biber -> lualatex)
 \documentclass[aspectratio=169]{beamer}
 
-% 如果在 Overleaf 上编译，注意切换到 LuaLaTeX 作为编译器
-% If you are using Overleaf, switch to LuaLaTeX as the compiler
-%
-% 推荐编译方式 / Recommended toolchain:
-%   latexmk        （读取 .latexmkrc，自动执行 lualatex -> biber -> lualatex 直至收敛）
-% 手动等价命令 / Manual equivalent:
-%   lualatex slide.tex && biber slide && lualatex slide.tex && lualatex slide.tex
-% 不推荐使用 bibtex，本项目按 biber 配置。
-% bibtex is not recommended: this project is configured for biber.
+% 主题与选项 / Theme & options
+% 可选参数 / Available options:
+%   border                         页面自适应细边框
+%   progressbar=bottom|frametitle|none
+%   sectionpage=light|dark|accent|none
+%   sectiontoc=true|false
+%   standout=light|accent|dark
+%   block=tinted|gray
+%   numbering=fraction|counter|none
+%   mathfont=fira|cm
+%   lang=zh|en
+%   color=screen|print             屏显 sRGB (#9B1B26) 或印刷 CMYK
+%   nofonts                        关闭主题内置字体探测，手动接管字体
+\usetheme{SDU}
 
-% 字体设置 / Font settings
-\usepackage{fontspec} % 字体选择 / Font selection
-\usepackage{luatexja-fontspec} % 中文字体支持, LuaLaTeX 版 / Chinese font support for LuaLaTeX
-
-% 设置中文字体 / Set Chinese fonts (luatexja-fontspec 宏名)
-\setmainjfont{Noto Sans CJK SC}
-\setsansjfont{Noto Sans CJK SC}
-\setmonojfont{Noto Sans Mono CJK SC}
-
-% 设置英文字体 / Set English fonts
-\setsansfont{Fira Sans} % 正文默认无衬线 / Beamer body text is sans by default
-\setmainfont{Fira Sans} % 主字体 / Main font
-\setmonofont{Fira Mono} % 等宽字体 / Monospace font
-
-% Overleaf 方案（无须自定义字体）/ Overleaf solution (no need to customize fonts)
-% \setsansjfont{FandolHei}[
-%   BoldFont = FandolHei-Bold
-% ]
-% \setmainjfont{FandolSong}[
-%   BoldFont = FandolSong-Bold,
-%   ItalicFont = FandolKai,
-%   BoldItalicFont = FandolKai
-% ]
-% \setmonojfont{FandolFang}
+% 如需覆盖默认校徽或页脚文字 / Optional logo & footline text overrides:
+% \sdulogo{img/Example/SDU.pdf}
+% \sdufoottext{山东大学}         % 默认随 lang=zh|en 自动切换中英文校名
+% 如需更换强调色 / Optional dynamic accent recoloring:
+% \sdusetaccent{teal!70!black}
 
 % 参考文献 / References
-\usepackage[style=numeric-comp, backend=biber]{biblatex} % 参考文献管理 / Bibliography management
-\addbibresource{ref.bib} % 添加参考文献文件 / Add bibliography file
+\usepackage[style=numeric-comp, backend=biber]{biblatex}
+\addbibresource{ref.bib}
+
+% 数据可视化 / Data visualization (按需加载，主题自动注入 sdu plot 样式)
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
 
 % 文档信息 / Document information
 \author{篠原 はるな}
@@ -52,26 +40,15 @@
 \institute{山东大学 软件学院}
 \date{\today}
 
-\usetheme{SDU} % 等价于旧写法 \usepackage{SDU} / equivalent to the legacy \usepackage{SDU}
-
-% 让引用、目录、链接以主题色显示，便于辨认
-% Color citations, TOC entries, and links in the theme color
-\hypersetup{colorlinks=true, linkcolor=., citecolor=peaking, urlcolor=peaking!70!black}
-
 \begin{document}
 
-% 标题页 / Title page
-\begin{frame}[plain]
+% 标题页（不计入页码）/ Title page
+\begin{frame}[plain,noframenumbering]
     \titlepage
-    \begin{figure}[htpb]
-        \begin{center}
-            \includegraphics[width=0.1\linewidth]{img/Example/SDU.eps}
-        \end{center}
-    \end{figure}
 \end{frame}
 
 % 目录页 / Table of contents
-\begin{frame}[plain]
+\begin{frame}[plain,noframenumbering]{目录}
     \tableofcontents[sectionstyle=show,subsectionstyle=show/shaded/hide,subsubsectionstyle=show/shaded/hide]
 \end{frame}
 
@@ -83,16 +60,13 @@
     本模板是面向山东大学的 \LaTeX{} Beamer 主题，适用于学术汇报、
     开题与答辩等场合，主要特性包括：
     \begin{itemize}
-        \item 现代重设计：吸收 Moloch 与 Jacquenetta 的设计语言，
-              与 \texttt{main} 分支的经典版并行维护
-        \item 默认 \(16:9\) 宽屏长宽比，白底，山大红（CMYK 26/100/100/28）作强调色
-        \item 无导航条，页脚为细进度条 + 页码；\texttt{[border]} 选项可加页面黑框
-        \item 使用 Lua\LaTeX{} 编译，通过 \texttt{luatexja} 支持中文排版
-        \item 配色集中在 \texttt{beamercolorthemeSDU.sty}，
-              \texttt{\textbackslash sdusetaccent} 一条命令换强调色
-        \item 每个 section 前自动生成深色章节页（幽灵数字 + 章节名）
-        \item 三类 block 统一为左竖条 callout 风格，竖条颜色区分语义
-        \item 预置代码高亮、三线表、参考文献等常用配置
+        \item 极简现代设计：吸收 Moloch 与 Jacquenetta 的设计语言，
+              白底大留白、左对齐大标题、无顶部导航条
+        \item 屏显校准山大红（\texttt{\#9B1B26}）作语义强调色，
+              可选 \texttt{[print]} 切换官方 CMYK，\texttt{\textbackslash sdusetaccent} 一键换色
+        \item 使用 Lua\LaTeX{} 编译，内置跨平台中英字体探测与 \textbf{Fira Math} 数学字体协调
+        \item 三类 Callout 与证明环境统一为左竖条轻量卡片，代码块共享统一视觉语言
+        \item 预置 \texttt{standout} 强调页、\texttt{\textbackslash makethanks} 致谢页与附录页码隔离
     \end{itemize}
 \end{frame}
 
@@ -102,62 +76,44 @@
     本主题沿两条路径维护，谱系可追源到早期的清华 Beamer 主题%
     \footnote{最初版本发布在 latexstudio.net，原始下载链接现已失效。}：
     \begin{columns}[T]
-        \begin{column}{0.5\textwidth}
-            {\bfseries\color{peaking} \texttt{main}：经典版}
+        \begin{column}{0.48\textwidth}
+            {\bfseries\color{sduAccent} \texttt{main}：经典版}
             \begin{itemize}
                 \item THU-Beamer-Theme（TUNA 协会）\cite{thu}
                 \item PKU-Beamer-Theme \cite{pku}
                 \item SDU-Beamer-Theme（Ura 改配色与布局）\cite{origin}
-                \item 本仓库重构：\(16:9\) 长宽比、配色抽离为
-                      \texttt{beamercolorthemeSDU.sty}、GitHub Actions 自动编译
+                \item 重构为 \(16:9\) 长宽比、配色抽离与 GitHub Actions 自动编译
             \end{itemize}
         \end{column}
-        \begin{column}{0.5\textwidth}
-            {\bfseries\color{peaking} \texttt{dev}：现代版（本页所示）}
+        \begin{column}{0.48\textwidth}
+            {\bfseries\color{sduAccent} \texttt{dev}：极简现代版（当前）}
             \begin{itemize}
-                \item 与经典版并行维护的现代化重设计
-                \item 设计参考 Moloch\footnote{\url{https://github.com/jolars/moloch}}
-                      与 Jacquenetta\footnote{\url{https://github.com/smanchajm/Jacquenetta-beamer-theme}}
-                \item Lua\LaTeX{} + \texttt{luatexja} 引擎迁移
-                \item 详见下一页
+                \item 参考 Moloch\footnote{\url{https://github.com/jolars/moloch}} 与
+                      Jacquenetta\footnote{\url{https://github.com/smanchajm/Jacquenetta-beamer-theme}}
+                \item 拆分标准 Beamer 五文件架构，支持丰富主题选项
+                \item Lua\LaTeX{} + 跨平台字体回退 + Fira Math
+                \item 校徽矢量图来自 \cite{sdulogo}
             \end{itemize}
         \end{column}
     \end{columns}
-    \vspace{1em}
-    校徽矢量图来自 \cite{sdulogo}。
-\end{frame}
-
-\begin{frame}{本分支：现代化重设计}
-    你正在查看的这份文档由 \texttt{dev} 分支构建，是一次现代化重设计，
-    与 \texttt{main} 分支的经典版主题并行维护：
-    \begin{itemize}
-        \item 设计语言：吸收 \textbf{Moloch}（Metropolis 的现代继承者）与
-              \textbf{Jacquenetta} 的设计语言——白底、无导航条、细进度条、
-              大字号无衬线标题、统一左竖条 callout、深色章节页
-        \item 机构标识：仅保留山大红与校徽
-        \item 引擎：从 Xe\LaTeX{} 迁移至 \textbf{Lua\LaTeX{}}，
-              中文排版由 \texttt{luatexja} 处理
-        \item 字体：Fira Sans 正文 + Noto Sans CJK 中文，
-              中英文统一无衬线
-        \item 需要经典版式请切换到 \texttt{main} 分支
-    \end{itemize}
 \end{frame}
 
 \subsection{项目结构}
 
 \begin{frame}{项目结构}
     \begin{table}[h]
-        \centering
+        \centering\small\renewcommand{\arraystretch}{1.12}
         \begin{tabular}{ll}
             \toprule
-            文件                               & 作用                    \\
+            文件                               & 作用                           \\
             \midrule
-            \texttt{slide.tex}               & 主文档（本文件）              \\
-            \texttt{beamerthemeSDU.sty}      & 主题样式：进度条、章节页、block 样式 \\
-            \texttt{beamercolorthemeSDU.sty} & 配色定义，可整体替换            \\
-            \texttt{ref.bib}                 & 参考文献条目                \\
-            \texttt{img/}                    & 插图目录                  \\
-            \texttt{fonts/}                  & 随仓库分发的中文字体            \\
+            \texttt{slide.tex}               & 主文档（本示例）                     \\
+            \texttt{beamerthemeSDU.sty}      & 主题入口与 \texttt{pgfopts} 选项路由 \\
+            \texttt{beamercolorthemeSDU.sty} & 语义色板与 \texttt{\textbackslash sdusetaccent} \\
+            \texttt{beamerfontthemeSDU.sty}  & 跨平台字体回退、缩放与 Fira Math          \\
+            \texttt{beamerouterthemeSDU.sty} & 帧标题、页脚、进度条与自适应边框             \\
+            \texttt{beamerinnerthemeSDU.sty} & 封面、目录、章节页、Callout 与代码块        \\
+            \texttt{ref.bib} / \texttt{img/} & 参考文献与矢量校徽等插图资源               \\
             \bottomrule
         \end{tabular}
     \end{table}
@@ -167,14 +123,13 @@
 
 \begin{frame}[fragile]{编译方式}
     需要支持中文的 Lua\LaTeX{} 工具链，本地编译命令为：
-    \begin{lstlisting}[language=bash,numbers=none]
+    \begin{sducode*}{bash}[line-numbers=false]
 latexmk          # 读取 .latexmkrc，自动完成全部编译步骤
-\end{lstlisting}
+\end{sducode*}
     手动等价为 \texttt{lualatex -> biber -> lualatex -> lualatex}：
     \begin{itemize}
-        \item 使用 VS Code 可安装 \texttt{LaTeX Workshop} 插件，
-              配置 \texttt{lualatex -> biber -> lualatex} recipe
-        \item 使用 Overleaf 请将编译器切换为 LuaLaTeX
+        \item VS Code 可安装 \texttt{LaTeX Workshop}，配置 \texttt{lualatex -> biber -> lualatex * 2}
+        \item Overleaf 请将编译器切换为 \textbf{LuaLaTeX}（可用 \texttt{./pack\_overleaf.sh} 打包）
         \item 仓库自带 GitHub Actions，每次 push 自动编译并回传 PDF
     \end{itemize}
 \end{frame}
@@ -196,7 +151,7 @@ latexmk          # 读取 .latexmkrc，自动完成全部编译步骤
             \end{itemize}
             \begin{enumerate}
                 \item 编号列表：\texttt{enumerate}
-                \item 自动生成序号
+                \item 自动生成主题色序号
             \end{enumerate}
         \end{column}
         \begin{column}{0.48\textwidth}
@@ -231,7 +186,7 @@ latexmk          # 读取 .latexmkrc，自动完成全部编译步骤
 \subsection{数学公式}
 
 \begin{frame}{数学公式}
-    行内公式如 \(e^{i\pi}+1=0\)；无编号行间公式用 \texttt{equation*}：
+    行内公式如 \(e^{i\pi}+1=0\)（默认采用 \textbf{Fira Math} 与无衬线正文协调）；无编号行间公式用 \texttt{equation*}：
     \begin{equation*}
         J(\theta) = \mathbb{E}_{\pi_\theta}[G_t]
         = \sum_{s\in\mathcal{S}} d^\pi(s)\sum_{a\in\mathcal{A}}
@@ -270,7 +225,7 @@ latexmk          # 读取 .latexmkrc，自动完成全部编译步骤
 
 \begin{frame}{定理环境}
     Beamer 预定义了 \texttt{theorem}、\texttt{definition}、
-    \texttt{lemma}、\texttt{proof} 等环境：
+    \texttt{lemma}、\texttt{proof} 等环境（支持 \texttt{lang=zh|en} 切换标签）：
     \begin{theorem}[Cauchy--Schwarz 不等式]
         对任意向量 \(\mathbf{x},\mathbf{y}\in\mathbb{R}^n\)，有
         \((\sum_{i=1}^{n} x_i y_i)^2 \le (\sum_{i=1}^{n} x_i^2)(\sum_{i=1}^{n} y_i^2)\)，
@@ -294,11 +249,11 @@ latexmk          # 读取 .latexmkrc，自动完成全部编译步骤
         \label{tab:engines}
         \begin{tabular}{lcc}
             \toprule
-            引擎        & Unicode 支持 & 系统字体 \\
+            \textbf{引擎} & \textbf{Unicode 支持} & \textbf{系统字体} \\
             \midrule
-            pdf\LaTeX & 需 CJKutf8  & 否    \\
-            Xe\LaTeX  & 原生         & 是    \\
-            Lua\LaTeX & 原生         & 是    \\
+            pdf\LaTeX     & 需 CJKutf8            & 否                \\
+            Xe\LaTeX      & 原生                  & 是                \\
+            Lua\LaTeX{} \hspace{0.3em}\sdutag{推荐} & 原生 & 是 \\
             \bottomrule
         \end{tabular}
     \end{table}
@@ -312,7 +267,7 @@ latexmk          # 读取 .latexmkrc，自动完成全部编译步骤
         \begin{column}{0.45\textwidth}
             \begin{figure}[htpb]
                 \centering
-                \includegraphics[width=0.8\linewidth]{img/Example/SimpleDistributedStorageArchitecture.png}
+                \includegraphics[width=0.82\linewidth]{img/Example/SimpleDistributedStorageArchitecture.png}
                 \caption{插图示例}
                 \label{fig:example}
             \end{figure}
@@ -332,48 +287,116 @@ latexmk          # 读取 .latexmkrc，自动完成全部编译步骤
 
 \begin{frame}{TikZ 绘图}
     \begin{columns}
-        \begin{column}{0.5\textwidth}
+        \begin{column}{0.52\textwidth}
             \centering
             \begin{tikzpicture}[
-                    neuron/.style={circle, draw=peaking, thick,
-                            minimum size=6mm, inner sep=0},
-                    label/.style={font=\footnotesize, align=center}
+                    neuron/.style={circle, thick, minimum size=5.5mm, inner sep=0},
+                    lbl/.style={font=\scriptsize, text=sduInk, align=center}
                 ]
-                % 各层神经元 / Neurons of each layer
+                % 神经元节点 / Neurons
                 \foreach \i in {1,...,4}
-                \node[neuron, fill=peaking!10] (I\i) at (0,{1.8-\i*1.0}) {};
+                    \node[neuron, draw=sduPlot2, fill=sduPlot2!12!white] (I\i) at (0,{1.65-\i*0.92}) {};
                 \foreach \i in {1,...,5}
-                \node[neuron, fill=peaking!30] (H1\i) at (1.8,{2.0-\i*0.8}) {};
+                    \node[neuron, draw=sduAccent, fill=sduAccent!15!white] (H1\i) at (1.75,{1.85-\i*0.75}) {};
                 \foreach \i in {1,...,5}
-                \node[neuron, fill=peaking!30] (H2\i) at (3.6,{2.0-\i*0.8}) {};
+                    \node[neuron, draw=sduAccent, fill=sduAccent!28!white] (H2\i) at (3.5,{1.85-\i*0.75}) {};
                 \foreach \i in {1,...,2}
-                \node[neuron, fill=peaking!70, text=white] (O\i) at (5.4,{1.0-\i*1.4}) {};
-                % 全连接边 / Fully connected edges
-                \foreach \i in {1,...,4}
-                \foreach \j in {1,...,5}
-                \draw[peaking!20] (I\i) -- (H1\j);
-                \foreach \i in {1,...,5}
-                \foreach \j in {1,...,5}
-                \draw[peaking!30] (H1\i) -- (H2\j);
-                \foreach \i in {1,...,5}
-                \foreach \j in {1,...,2}
-                \draw[peaking!40] (H2\i) -- (O\j);
+                    \node[neuron, draw=sduPlot3, fill=sduPlot3!85!black, text=white] (O\i) at (5.25,{0.85-\i*1.2}) {};
+                % 全连接边置于背景层，避免压过节点圆环 / Edges on background layer
+                \begin{pgfonlayer}{background}
+                    \foreach \i in {1,...,4} \foreach \j in {1,...,5}
+                        \draw[sduPlot2!22, line width=0.55pt] (I\i) -- (H1\j);
+                    \foreach \i in {1,...,5} \foreach \j in {1,...,5}
+                        \draw[sduAccent!22, line width=0.55pt] (H1\i) -- (H2\j);
+                    \foreach \i in {1,...,5} \foreach \j in {1,...,2}
+                        \draw[sduPlot3!35, line width=0.65pt] (H2\i) -- (O\j);
+                \end{pgfonlayer}
                 % 层标签 / Layer labels
-                \node[label] at (0,2.1)   {输入层\\\(\mathbf{x}\in\mathbb{R}^4\)};
-                \node[label] at (1.8,2.1) {隐藏层 1\\\(\sigma(W_1\mathbf{x})\)};
-                \node[label] at (3.6,2.1) {隐藏层 2\\\(\sigma(W_2\mathbf{h}_1)\)};
-                \node[label] at (5.4,2.1) {输出层\\\(\hat{\mathbf{y}}\)};
+                \node[lbl] at (0,1.9)    {输入层\\\(\mathbf{x}\in\mathbb{R}^4\)};
+                \node[lbl] at (1.75,1.9) {隐藏层 1\\\(\sigma(W_1\mathbf{x})\)};
+                \node[lbl] at (3.5,1.9)  {隐藏层 2\\\(\sigma(W_2\mathbf{h}_1)\)};
+                \node[lbl] at (5.25,1.9) {输出层\\\(\hat{\mathbf{y}}\)};
             \end{tikzpicture}
         \end{column}
-        \begin{column}{0.45\textwidth}
+        \begin{column}{0.44\textwidth}
             \begin{itemize}
-                \item 主题已加载 \texttt{tikz}，可直接绘图
-                \item \texttt{\textbackslash foreach} 循环批量生成神经元与连接
-                \item 颜色引用主题色 \texttt{peaking} 及其深浅变体
-                \item 复杂图形建议单独维护 \texttt{.tikz} 文件
+                \item 预置 \texttt{backgrounds} 图层，连线置于底层不穿节点
+                \item 搭配 6 色学术色板（\texttt{sduPlot1}–\texttt{sduPlot6}）区分模块角色
+                \item 颜色自动联动 \texttt{\textbackslash sdusetaccent}
+                \item 复杂图形建议独立维护 \texttt{.tikz} 文件
             \end{itemize}
         \end{column}
     \end{columns}
+\end{frame}
+
+\begin{frame}{TikZ 架构流程图}
+    主题内置 \texttt{sdu box}、\texttt{sdu group} 与 \texttt{sdu arrow} 语义样式，直接绘制现代流程图：
+    \vspace{0.8em}
+    \begin{center}
+        \begin{tikzpicture}[node distance=0.75cm and 0.85cm]
+            \node[sdu box] (tex) {\textbf{源码输入}\\\texttt{slide.tex}};
+            \node[sdu box accent, right=of tex] (lualatex) {\textbf{Lua\LaTeX{} 引擎}\\\texttt{luatexja-fontspec}};
+            \node[sdu box, right=0.95cm of lualatex, yshift=0.72cm] (piton) {\textbf{代码高亮}\\\texttt{piton} LPEG};
+            \node[sdu box, right=0.95cm of lualatex, yshift=-0.72cm] (tikz) {\textbf{图表渲染}\\\texttt{TikZ / PGFPlots}};
+            \node[sdu note, below=0.32cm of lualatex] (bib) {\texttt{biber} 参考文献收敛};
+
+            \begin{pgfonlayer}{background}
+                \node[sdu group, fit=(piton)(tikz), label={[sdu note]above:主题组件层}] (grp) {};
+            \end{pgfonlayer}
+
+            \node[sdu box accent, right=0.95cm of grp] (pdf) {\textbf{矢量交付}\\\texttt{slide.pdf}};
+
+            \begin{pgfonlayer}{background}
+                \draw[sdu arrow accent] (tex) -- (lualatex);
+                \draw[sdu arrow] (lualatex.east) -- (piton.west);
+                \draw[sdu arrow] (lualatex.east) -- (tikz.west);
+                \draw[sdu arrow accent] (piton.east) -- (pdf.west);
+                \draw[sdu arrow accent] (tikz.east) -- (pdf.west);
+                \draw[sdu arrow] (bib) -- (lualatex);
+            \end{pgfonlayer}
+        \end{tikzpicture}
+    \end{center}
+    \vspace{0.4em}
+    \sdutakeaway{使用内置语义样式与 \texttt{pgfonlayer\{background\}}，无需手写圆角、箭头和底色参数。}
+\end{frame}
+
+\subsection{数据可视化}
+
+\begin{frame}[fragile]{数据可视化与指标卡}
+    \begin{columns}[T]
+        \begin{column}{0.32\textwidth}
+            \sdumetric{94.8\%}{Top-1 准确率}{较基线提升 +2.3\%}
+        \end{column}
+        \begin{column}{0.32\textwidth}
+            \sdumetric[sduPlot2]{2.4\texttimes}{编译吞吐量}{Lua\LaTeX{} + 矢量图}
+        \end{column}
+        \begin{column}{0.32\textwidth}
+            \sdumetric[sduPlot3]{0}{编译告警数}{零错误 · 零溢出}
+        \end{column}
+    \end{columns}
+    \vspace{0.4em}
+    \begin{center}
+        \begin{tikzpicture}
+            \begin{axis}[
+                sdu plot,
+                width=0.92\textwidth,
+                height=3.55cm,
+                xlabel={训练轮次 (Epoch)},
+                ylabel={验证准确率 (\%)},
+                xmin=1, xmax=5,
+                xtick={1,2,3,4,5},
+                ymin=76, ymax=98,
+                legend pos=north west,
+            ]
+                \addplot coordinates {(1,81.2) (2,87.5) (3,91.4) (4,93.6) (5,94.8)};
+                \addlegendentry{本文方法}
+                \addplot coordinates {(1,79.8) (2,84.9) (3,88.6) (4,91.0) (5,92.5)};
+                \addlegendentry{强基线 A}
+                \addplot coordinates {(1,78.0) (2,82.4) (3,85.5) (4,87.8) (5,89.4)};
+                \addlegendentry{对比方法 B}
+            \end{axis}
+        \end{tikzpicture}
+    \end{center}
 \end{frame}
 
 \section{代码与参考文献}
@@ -381,27 +404,36 @@ latexmk          # 读取 .latexmkrc，自动完成全部编译步骤
 \subsection{代码高亮}
 
 \begin{frame}[fragile]{代码高亮}
-    \texttt{listings} 已在主题中配置好样式，直接插入代码：
-    \begin{columns}
+    基于 \texttt{piton} 的纯 Lua\LaTeX{} 词法高亮（零 Python 依赖，同时兼容 \texttt{listings}）：
+    \begin{columns}[T]
         \begin{column}{0.48\textwidth}
-            \begin{lstlisting}[language=C]
+            \begin{sducode}[hello.c]{C}
 #include <stdio.h>
+// Print greeting
 int main(void) {
     printf("Hello, SDU!\n");
     return 0;
 }
-\end{lstlisting}
+\end{sducode}
         \end{column}
         \begin{column}{0.48\textwidth}
-            \begin{lstlisting}[language=Python]
-def fib(n):
-    a, b = 0, 1
-    for _ in range(n):
-        a, b = b, a + b
-    return a
-\end{lstlisting}
+            \begin{sducode}[fib.py]{Python}
+from functools import lru_cache
+
+@lru_cache
+def fib(n: int) -> int:
+    """Compute Fibonacci."""
+    if n < 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+\end{sducode}
         \end{column}
     \end{columns}
+\end{frame}
+
+% Standout 强调页示例 / Standout frame demo
+\begin{frame}[standout]
+    少即是多：克制留白\\[0.25em]让研究内容成为唯一主角
 \end{frame}
 
 \subsection{参考文献}
@@ -422,13 +454,17 @@ def fib(n):
     \printbibliography
 \end{frame}
 
-% 致谢页 / Thanks page
-\begin{frame}
-    \vfill
-    {\Huge\bfseries Thanks!\par}
-    \vskip 0.6em
-        {\color{peaking}\rule{4em}{1.4pt}\par}
-    \vfill
+% 致谢页（无页脚/不计页码）/ Thanks page
+\makethanks[欢迎各位老师和同学批评指正 · Q\&A]{Thanks!}
+
+% 附录备份页（不计入主篇总页码与进度条）/ Appendix backup slides
+\appendix
+
+\begin{frame}{附录：备份页示例}
+    \begin{block}{页码隔离}
+        本页位于 \texttt{\textbackslash appendix} 之后，得益于 \texttt{appendixnumberbeamer}，
+        备份页不会拉长主报告的总页数，也不会影响致谢页之前的进度条比例。
+    \end{block}
 \end{frame}
 
 \end{document}
