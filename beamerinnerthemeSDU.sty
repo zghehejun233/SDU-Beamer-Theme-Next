@@ -1,0 +1,520 @@
+% beamerinnerthemeSDU.sty — SDU Beamer 内部主题 / SDU Beamer inner theme
+% 用法 / Usage: \useinnertheme{SDU}（\usetheme{SDU} 已自动加载）
+% 负责：封面页、目录、章节页、Standout/致谢页、Callout 块、代码块、列表与表格
+\mode<presentation>
+
+% ---------- 1. 标题页（左对齐大留白 + 右上角克制校徽）/ Title page ----------
+\setbeamertemplate{title page}{%
+  \ifdefempty{\SDU@logo}{}{%
+    \IfFileExists{\SDU@logo}{%
+      \begin{tikzpicture}[remember picture, overlay]
+        \node[anchor=north east, inner sep=0pt]
+          at ([xshift=-0.85cm, yshift=-0.75cm]current page.north east)
+          {\includegraphics[height=1.25cm]{\SDU@logo}};
+      \end{tikzpicture}%
+    }{}%
+  }%
+  \vfill\vfill
+  {\usebeamerfont{title}\usebeamercolor[fg]{title}\inserttitle\par}%
+  \ifx\insertsubtitle\@empty\else
+    \vskip 0.45em%
+    {\usebeamerfont{subtitle}\usebeamercolor[fg]{subtitle}\insertsubtitle\par}%
+  \fi
+  \vskip 1.3em%
+  {\usebeamercolor[fg]{title separator}\rule{4em}{1.6pt}\par}%
+  \vskip 1.3em%
+  \ifx\insertauthor\@empty\else
+    {\usebeamerfont{author}\usebeamercolor[fg]{author}\insertauthor\par}%
+    \vskip 0.25em%
+  \fi
+  \ifx\insertinstitute\@empty\else
+    {\usebeamerfont{institute}\usebeamercolor[fg]{institute}\insertinstitute\par}%
+    \vskip 0.25em%
+  \fi
+  \ifx\insertdate\@empty\else
+    {\usebeamerfont{date}\usebeamercolor[fg]{date}\insertdate\par}%
+  \fi
+  \vfill
+}
+
+% ---------- 2. 目录页样式 / Table of contents ----------
+\setbeamertemplate{section in toc}{%
+  \leavevmode%
+  {\usebeamerfont{section in toc}\usebeamercolor[fg]{section number in toc}%
+   \ifnum\inserttocsectionnumber<10 0\fi\inserttocsectionnumber}%
+  \hspace{0.8em}%
+  {\usebeamerfont{section in toc}\usebeamercolor[fg]{section in toc}\inserttocsection\par}%
+  \vspace{0.3em}%
+}
+\setbeamertemplate{subsection in toc}{%
+  \leavevmode\hspace{2.3em}%
+  {\usebeamerfont{subsection in toc}\usebeamercolor[fg]{subsection in toc}%
+   \textemdash\hspace{0.45em}\inserttocsubsection\par}%
+  \vspace{0.12em}%
+}
+
+% ---------- 3. 章节过渡页（支持 dark / accent / light / none）/ Section page ----------
+\setbeamertemplate{section page}{%
+  \vfill
+  \ifdefstring{\SDU@sectionpage}{accent}{%
+    {\color{white!22!sduAccent}\fontsize{104}{104}\selectfont\bfseries
+     \ifnum\value{section}<10 0\fi\thesection\par}%
+    \vskip -0.45em%
+    {\color{white}\rule{3.5em}{1.6pt}\par}%
+    \vskip 0.55em%
+    {\fontsize{32}{38}\selectfont\bfseries\color{white}\insertsection\par}%
+  }{%
+    \ifdefstring{\SDU@sectionpage}{light}{%
+      \ifSDU@border\else
+        \begin{tikzpicture}[remember picture, overlay]
+          \fill[sduAccent] (current page.north west) rectangle ([xshift=4pt]current page.south west);
+        \end{tikzpicture}%
+      \fi
+      {\color{sduSectionGhost}\fontsize{104}{104}\selectfont\bfseries
+       \ifnum\value{section}<10 0\fi\thesection\par}%
+      \vskip -0.45em%
+      {\usebeamercolor[fg]{title separator}\rule{3.5em}{1.6pt}\par}%
+      \vskip 0.55em%
+      {\fontsize{32}{38}\selectfont\bfseries\color{sduInk}\insertsection\par}%
+    }{%
+      % dark (default)
+      {\color{white!13!sduDark}\fontsize{104}{104}\selectfont\bfseries
+       \ifnum\value{section}<10 0\fi\thesection\par}%
+      \vskip -0.45em%
+      {\usebeamercolor[fg]{title separator}\rule{3.5em}{1.6pt}\par}%
+      \vskip 0.55em%
+      {\fontsize{32}{38}\selectfont\bfseries\color{white}\insertsection\par}%
+    }%
+  }%
+  \ifSDU@sectiontoc
+    \vskip 1.1em%
+    {%
+      \ifdefstring{\SDU@sectionpage}{accent}{%
+        \setbeamercolor{subsection in toc}{fg=white!82!sduAccent}%
+      }{%
+        \ifdefstring{\SDU@sectionpage}{dark}{%
+          \setbeamercolor{subsection in toc}{fg=white!68!sduDark}%
+        }{%
+          \setbeamercolor{subsection in toc}{fg=sduMuted}%
+        }%
+      }%
+      \setbeamertemplate{subsection in toc}{%
+        \leavevmode{\usebeamerfont{subsection in toc}\usebeamercolor[fg]{subsection in toc}%
+        \textemdash\hspace{0.5em}\inserttocsubsection\par}\vspace{0.18em}%
+      }%
+      \tableofcontents[sectionstyle=hide/hide,subsectionstyle=show/show/hide,subsubsectionstyle=hide]%
+    }%
+  \fi
+  \vfill
+}
+
+\AtBeginSection[]{%
+  \ifdefstring{\SDU@sectionpage}{none}{}{%
+    {%
+      \ifdefstring{\SDU@sectionpage}{accent}{%
+        \SDU@darkframetrue
+        \setbeamercolor{background canvas}{bg=sduAccent}%
+        \setbeamercolor{normal text}{fg=white}%
+      }{%
+        \ifdefstring{\SDU@sectionpage}{light}{%
+          \SDU@darkframefalse
+          \setbeamercolor{background canvas}{bg=sduSectionBg}%
+          \setbeamercolor{normal text}{fg=sduInk}%
+        }{%
+          \SDU@darkframetrue
+          \setbeamercolor{background canvas}{bg=sduDark}%
+          \setbeamercolor{normal text}{fg=white}%
+        }%
+      }%
+      \begin{frame}[plain,noframenumbering]
+        \sectionpage
+      \end{frame}%
+    }%
+  }%
+}
+
+% ---------- 4. Standout 强调页与致谢尾页 / Standout & Thanks ----------
+\providebool{SDU@standout}
+\define@key{beamerframe}{standout}[true]{%
+  \booltrue{SDU@standout}%
+  \begingroup
+    \setkeys{beamerframe}{c}%
+    \setkeys{beamerframe}{noframenumbering}%
+    \setkeys{beamerframe}{plain}%
+    \ifdefstring{\SDU@standoutstyle}{accent}{%
+      \SDU@darkframetrue
+      \setbeamercolor{background canvas}{bg=sduAccent}%
+      \setbeamercolor{normal text}{fg=white}%
+    }{%
+      \ifdefstring{\SDU@standoutstyle}{dark}{%
+        \SDU@darkframetrue
+        \setbeamercolor{background canvas}{bg=sduDark}%
+        \setbeamercolor{normal text}{fg=white}%
+      }{%
+        % light (default)
+        \SDU@darkframefalse
+        \setbeamercolor{background canvas}{bg=sduSectionBg}%
+        \setbeamercolor{normal text}{fg=sduInk}%
+        \ifSDU@border\else
+          \setbeamertemplate{background}{%
+            \begin{tikzpicture}[remember picture, overlay]
+              \fill[sduAccent] (current page.north west) rectangle ([xshift=4pt]current page.south west);
+            \end{tikzpicture}%
+          }%
+        \fi
+      }%
+    }%
+    \usebeamercolor[fg]{normal text}%
+    \centering
+    \fontsize{22}{28}\selectfont\bfseries
+}
+\apptocmd{\beamer@reseteecodes}{%
+  \ifbool{SDU@standout}{%
+    \endgroup
+    \boolfalse{SDU@standout}%
+    \SDU@darkframefalse
+  }{}%
+}{}{}
+
+% 极简胶囊标签 / Minimalist pill badge
+\newcommand{\sdutag}[2][sduAccent]{%
+  \tikz[baseline=(X.base)]{%
+    \node[
+      fill=#1!10!white,
+      draw=#1!25!white,
+      line width=0.4pt,
+      rounded corners=1.5pt,
+      inner xsep=4pt,
+      inner ysep=1.5pt,
+      font=\scriptsize\bfseries,
+      text=#1,
+    ] (X) {#2};%
+  }%
+}
+
+\newcommand{\makethanks}[2][]{%
+  \begin{frame}[plain,noframenumbering]
+    \ifdefempty{\SDU@logo}{}{%
+      \IfFileExists{\SDU@logo}{%
+        \begin{tikzpicture}[remember picture, overlay]
+          \node[anchor=north east, inner sep=0pt]
+            at ([xshift=-0.85cm, yshift=-0.75cm]current page.north east)
+            {\includegraphics[height=1.15cm]{\SDU@logo}};
+        \end{tikzpicture}%
+      }{}%
+    }%
+    \vfill
+    {\fontsize{34}{40}\selectfont\bfseries\color{sduInk}#2\par}%
+    \vskip 0.55em%
+    {\usebeamercolor[fg]{title separator}\rule{4em}{1.6pt}\par}%
+    \if\relax\detokenize{#1}\relax\else
+      \vskip 0.9em%
+      {\usebeamerfont{subtitle}\usebeamercolor[fg]{subtitle}#1\par}%
+    \fi
+    \vfill
+  \end{frame}%
+}
+
+% ---------- 5. 左竖条 Callout（重写 block 模板，避免双层盒嵌套）----------
+\tcbset{
+  sdu callout/.style 2 args={
+    enhanced,
+    frame hidden,
+    boxrule=0pt,
+    arc=1.5pt,
+    colback=#2,
+    colbacktitle=#2,
+    coltitle=#1,
+    borderline west={2.5pt}{0pt}{#1},
+    left=9pt, right=9pt, top=4pt, bottom=5pt,
+    toptitle=4.5pt, bottomtitle=1pt,
+    titlerule=0pt,
+    fonttitle=\usebeamerfont{block title},
+    fontupper=\usebeamerfont{block body},
+    before skip=6pt, after skip=6pt,
+  },
+}
+
+\setbeamertemplate{block begin}{%
+  \ifx\insertblocktitle\@empty
+    \begin{tcolorbox}[sdu callout={sduAccent}{sduAccentBg}]%
+  \else
+    \begin{tcolorbox}[sdu callout={sduAccent}{sduAccentBg}, title={\insertblocktitle}]%
+  \fi
+}
+\setbeamertemplate{block end}{\end{tcolorbox}}
+
+\setbeamertemplate{block alerted begin}{%
+  \ifx\insertblocktitle\@empty
+    \begin{tcolorbox}[sdu callout={sduAlert}{sduAlertBg}]%
+  \else
+    \begin{tcolorbox}[sdu callout={sduAlert}{sduAlertBg}, title={\insertblocktitle}]%
+  \fi
+}
+\setbeamertemplate{block alerted end}{\end{tcolorbox}}
+
+\setbeamertemplate{block example begin}{%
+  \ifx\insertblocktitle\@empty
+    \begin{tcolorbox}[sdu callout={sduExample}{sduExampleBg}]%
+  \else
+    \begin{tcolorbox}[sdu callout={sduExample}{sduExampleBg}, title={\insertblocktitle}]%
+  \fi
+}
+\setbeamertemplate{block example end}{\end{tcolorbox}}
+
+% 证明环境采用中性石板灰竖条，与红色定理块形成清晰层级
+\setbeamertemplate{proof begin}{%
+  \begin{tcolorbox}[sdu callout={sduProofBar}{sduProofBg}, title={\textcolor{sduMuted}{\insertproofname}}]%
+}
+\setbeamertemplate{proof end}{\end{tcolorbox}}
+
+% ---------- 6. 代码块样式 / Modern code listings ----------
+\lstset{
+  basicstyle=\ttfamily\footnotesize,
+  columns=flexible,
+  keepspaces=true,
+  showstringspaces=false,
+  breaklines=true,
+  tabsize=4,
+  backgroundcolor=\color{sduCodeBg},
+  frame=leftline,
+  framerule=2pt,
+  rulecolor=\color{sduCodeBorder},
+  framesep=6pt,
+  xleftmargin=1.6em,
+  numbers=left,
+  numberstyle=\scriptsize\ttfamily\color{sduCodeLineNo},
+  numbersep=8pt,
+  keywordstyle=\bfseries\color{sduCodeKw},
+  stringstyle=\color{sduCodeStr},
+  commentstyle=\itshape\color{sduCodeCom},
+  emphstyle=\color{sduCodeEmph},
+  aboveskip=6pt,
+  belowskip=6pt,
+}
+
+% ---------- 6b. Piton 亮色代码卡片（LuaLaTeX 原生词法高亮）/ Piton light code cards ----------
+\ifLuaTeX
+  \NewPitonLanguage{bash}{
+    morekeywords={latexmk,lualatex,xelatex,pdflatex,biber,git,cd,ls,cp,mv,rm,mkdir,chmod,echo,export,sudo,apt,brew,if,then,else,fi,for,in,do,done,while,set},
+    morecomment=[l]{\#},
+    morestring=[b]",
+    morestring=[b]',
+  }
+
+  \PitonOptions{
+    font-command=\ttfamily\scriptsize,
+    auto-gobble,
+    break-lines-in-Piton=true,
+    line-numbers={
+      true,
+      skip-empty-lines=false,
+      label-empty-lines=true,
+      sep=0.7em,
+      format=\scriptsize\ttfamily\color{sduCodeLineNo},
+    },
+    left-margin=auto,
+  }
+
+  \SetPitonStyle{
+    Comment=\color{sduCodeCom}\itshape,
+    Keyword=\color{sduCodeKw}\bfseries,
+    Keyword.Governing=\color{sduCodeKw}\bfseries,
+    Keyword.Constant=\color{sduCodeKw}\bfseries,
+    Name.Function=\color{sduCodeFn},
+    Name.Class=\color{sduCodeFn}\bfseries,
+    Name.Constructor=\color{sduCodeFn}\bfseries,
+    Name.Builtin=\color{sduCodeType},
+    Name.Type=\color{sduCodeType},
+    Name.Namespace=\color{sduCodeType},
+    Name.Module=\color{sduCodeType},
+    TypeParameter=\color{sduCodeType}\itshape,
+    Name.Decorator=\color{sduCodePre},
+    Preproc=\color{sduCodePre},
+    Directive=\color{sduCodePre},
+    String=\color{sduCodeStr},
+    String.Doc=\color{sduCodeDoc}\itshape,
+    String.Interpol=\color{sduCodeKw},
+    Number=\color{sduCodeNum},
+    Operator=\color{sduCodeOp},
+    Operator.Word=\color{sduCodeKw}\bfseries,
+    Identifier=\color{sduInk},
+    Exception=\color{sduAlert}\bfseries,
+  }
+
+  \tcbset{
+    sdu code card/.style 2 args={
+      enhanced,
+      arc=3pt,
+      boxrule=0.6pt,
+      colback=sduCodeBg,
+      colframe=sduCodeBorder,
+      colbacktitle=sduCodeHeader,
+      coltitle=sduMuted,
+      titlerule=0.5pt,
+      titlerule style={sduCodeBorder},
+      left=6pt, right=6pt, top=3.5pt, bottom=4pt,
+      toptitle=3pt, bottomtitle=3pt,
+      fonttitle=\scriptsize\ttfamily\bfseries,
+      title={\if\relax\detokenize{#1}\relax
+          {\tikz[baseline=-0.5ex]\fill[sduAccent] (0,0) circle (1.6pt);}\hspace{0.45em}#2%
+        \else
+          {\tikz[baseline=-0.5ex]\fill[sduAccent] (0,0) circle (1.6pt);}\hspace{0.45em}#1\hfill{\normalfont\scriptsize\ttfamily\color{sduMuted!75!white}#2}%
+        \fi},
+      before skip=6pt, after skip=6pt,
+    },
+    sdu code plain/.style={
+      enhanced,
+      arc=3pt,
+      boxrule=0.6pt,
+      colback=sduCodeBg,
+      colframe=sduCodeBorder,
+      left=7pt, right=7pt, top=3.5pt, bottom=4pt,
+      before skip=4pt, after skip=4pt,
+    },
+  }
+
+  \NewPitonEnvironment{sducode}{ O{} m O{} }{%
+    \begin{tcolorbox}[sdu code card={#1}{#2}]%
+    \PitonOptions{language=#2, #3}%
+  }{%
+    \end{tcolorbox}%
+  }
+
+  \NewPitonEnvironment{sducode*}{ m O{} }{%
+    \begin{tcolorbox}[sdu code plain]%
+    \PitonOptions{language=#1, #2}%
+  }{%
+    \end{tcolorbox}%
+  }
+\fi
+
+% ---------- 7. 现代几何列表与表格 / Modern lists, captions & tables ----------
+\setbeamertemplate{itemize item}{%
+  \raisebox{0.2ex}{\tikz\fill[sduAccent] (0,0) circle (1.7pt);}%
+}
+\setbeamertemplate{itemize subitem}{%
+  \textcolor{sduMuted}{\rule[0.55ex]{0.5em}{0.8pt}}%
+}
+\setbeamertemplate{itemize subsubitem}{%
+  \raisebox{0.2ex}{\tikz\draw[sduMuted, line width=0.6pt] (0,0) circle (1.4pt);}%
+}
+\setbeamertemplate{enumerate item}{%
+  {\bfseries\color{sduAccent}\insertenumlabel.}%
+}
+\setbeamertemplate{enumerate subitem}{%
+  {\color{sduMuted}\insertenumlabel.}%
+}
+
+\renewcommand{\arraystretch}{1.2}
+\setbeamertemplate{bibliography item}[text]
+\setbeamertemplate{caption}[numbered]
+
+% ---------- 8. TikZ 语义样式库 & PGFPlots 主题 / TikZ & PGFPlots ----------
+\tikzset{
+  sdu box/.style={
+    rectangle, rounded corners=3pt,
+    draw=sduCodeBorder, line width=0.6pt,
+    fill=sduCodeBg, text=sduInk,
+    font=\footnotesize, inner xsep=8pt, inner ysep=5pt, align=center,
+  },
+  sdu box accent/.style={
+    sdu box,
+    draw=sduAccent!55!white, fill=sduAccent!6!white,
+    text=sduAccentDark, font=\footnotesize\bfseries,
+  },
+  sdu box muted/.style={
+    sdu box,
+    draw=sduRule, fill=white, text=sduMuted,
+  },
+  sdu group/.style={
+    rectangle, rounded corners=4pt,
+    draw=sduCodeBorder, dashed, line width=0.6pt,
+    fill=sduSurface!65!white, inner sep=7pt,
+  },
+  sdu arrow/.style={
+    -{Stealth[length=2.1mm, width=1.5mm]},
+    draw=sduMuted, line width=0.8pt,
+  },
+  sdu arrow accent/.style={
+    sdu arrow,
+    draw=sduAccent, line width=0.95pt,
+  },
+  sdu note/.style={
+    font=\scriptsize, text=sduMuted, align=center,
+  },
+}
+
+\AtBeginDocument{%
+  \@ifpackageloaded{pgfplots}{%
+    \pgfplotscreateplotcyclelist{sdu cycle}{%
+      {sduPlot1, line width=1.2pt, mark=*, mark size=1.7pt},
+      {sduPlot2, line width=1.2pt, mark=square*, mark size=1.6pt},
+      {sduPlot3, line width=1.2pt, mark=triangle*, mark size=1.9pt},
+      {sduPlot4, line width=1.2pt, mark=diamond*, mark size=1.8pt},
+      {sduPlot5, line width=1.2pt, mark=o, mark size=1.7pt},
+      {sduPlot6, line width=1.2pt, mark=x, mark size=1.8pt},
+    }%
+    \pgfplotsset{
+      sdu plot/.style={
+        axis lines*=left,
+        axis line style={sduMuted!70!white, line width=0.6pt},
+        tick style={sduMuted!70!white, line width=0.5pt},
+        tick label style={font=\scriptsize, color=sduMuted},
+        label style={font=\footnotesize, color=sduInk},
+        title style={font=\small\bfseries, color=sduInk},
+        ymajorgrids=true,
+        grid style={dashed, sduRule, line width=0.5pt},
+        legend style={
+          draw=none, fill=white, fill opacity=0.85, text opacity=1,
+          font=\scriptsize, cells={anchor=west},
+        },
+        cycle list name=sdu cycle,
+        enlargelimits=0.06,
+      },
+    }%
+  }{}%
+}
+
+% ---------- 9. 学术汇报高频轻组件 / Metric cards & takeaway bar ----------
+\newcommand{\sdumetric}[4][sduAccent]{%
+  \begin{tcolorbox}[
+    enhanced,
+    arc=3pt,
+    boxrule=0.6pt,
+    colback=sduCodeBg,
+    colframe=sduCodeBorder,
+    borderline north={2pt}{0pt}{#1},
+    left=8pt, right=8pt, top=6pt, bottom=5pt,
+    before skip=2pt, after skip=2pt,
+  ]
+    {\fontsize{18}{21}\selectfont\bfseries\color{#1}#2\par}%
+    \vskip 0.22em%
+    {\footnotesize\bfseries\color{sduInk}#3\par}%
+    \if\relax\detokenize{#4}\relax\else
+      \vskip 0.14em%
+      {\scriptsize\color{sduMuted}#4\par}%
+    \fi
+  \end{tcolorbox}%
+}
+
+\newcommand{\SDU@takeawaylabel}{%
+  \ifSDU@langzh 结论\else Takeaway\fi
+}
+\newcommand{\sdutakeaway}[2][\SDU@takeawaylabel]{%
+  \begin{tcolorbox}[
+    enhanced,
+    frame hidden,
+    boxrule=0pt,
+    arc=1.5pt,
+    colback=sduAccent!5!white,
+    borderline west={2.5pt}{0pt}{sduAccent},
+    left=8pt, right=8pt, top=4pt, bottom=4pt,
+    before skip=4pt, after skip=2pt,
+    fontupper=\footnotesize\color{sduInk},
+  ]
+    {\bfseries\color{sduAccent}#1}\hspace{0.55em}#2%
+  \end{tcolorbox}%
+}
+
+\mode<all>

@@ -1,67 +1,144 @@
 % beamercolorthemeSDU.sty — SDU Beamer 颜色主题 / SDU Beamer color theme
 % 用法 / Usage: \usecolortheme{SDU}（\usetheme{SDU} 已自动加载）
-% 主色为山大红 CMYK(26,100,100,28)，修改此文件即可更换整套配色
-% The main color is SDU red CMYK(26,100,100,28); edit this file to restyle the deck
+% 设计基调：白底大留白，山大红作为语义强调色，搭配低饱和中性灰与语义 tint
 \mode<presentation>
 
 \RequirePackage{xcolor}
 
-% 主题色：山大红官方定义 CMYK(26,100,100,28)
-% Main theme color: official SDU red CMYK(26,100,100,28)
-\xdefinecolor{peaking}{cmyk}{0.26,1.0,1.0,0.28}
+% ---------- 1. Design Tokens：主色与语义色板 ----------
+% 屏显默认校准 sRGB 山大红 #9B1B26；若开启 [print] 选项则切换为官方 CMYK(26,100,100,28)
+\ifdefined\ifSDU@print
+  \ifSDU@print
+    \xdefinecolor{sduRed}{cmyk}{0.26,1.0,1.0,0.28}
+  \else
+    \definecolor{sduRed}{HTML}{9B1B26}
+  \fi
+\else
+  \definecolor{sduRed}{HTML}{9B1B26}
+\fi
 
-% 页脚、帧标题、标题页 / Footline, frame title, title page
-\setbeamercolor{footline}{bg=peaking}
-\setbeamercolor{footline wing}{bg=peaking!30!black} % 页脚两翼深色区 / darker wings of the footline
-\setbeamercolor{frametitle}{bg=peaking,fg=white}
-\setbeamercolor{title}{bg=peaking}
+% 语义强调色及兼容别名 / Semantic accent & legacy alias
+\colorlet{sduAccent}{sduRed}
+\colorlet{sduAccentDark}{sduAccent!78!black}
+\colorlet{peaking}{sduAccent}
 
-% 顶部导航条（smoothbars）：当前节白字，其余节淡红，进度点白色
-% Top navigation bar (smoothbars): current section in white,
-% other sections dimmed, mini-frame dots in white
-\setbeamercolor{section in head/foot}{fg=white,bg=peaking}
-\setbeamercolor{section in head/foot shaded}{fg=peaking!45!white}
-\setbeamercolor{subsection in head/foot}{fg=white}
-\setbeamercolor{subsection in head/foot shaded}{fg=peaking!45!white}
-\setbeamercolor{mini frame}{fg=white,bg=peaking}
+% 中性灰阶 / Neutral palette
+\definecolor{sduInk}{HTML}{1E232A}       % 主正文炭黑 / Primary ink
+\definecolor{sduMuted}{HTML}{646D78}     % 次要文字与页码 / Muted text
+\definecolor{sduDark}{HTML}{1A1D21}      % 深色章节页与 standout 底色 / Dark canvas
+\definecolor{sduSurface}{HTML}{F6F7F9}   % 浅灰表面与代码块底 / Light surface
+\definecolor{sduRule}{HTML}{E4E7EC}      % 细分隔线与进度条轨道 / Hairline & track
 
-% 页脚三段文字统一为白字，保证在深红底上的可读性
-% White text for all footline parts, readable on the dark red bands
-\setbeamercolor{author in head/foot}{fg=white}
-\setbeamercolor{institute in head/foot}{fg=white}
-\setbeamercolor{title in head/foot}{fg=white,bg=peaking!60!black}
-\setbeamercolor{date in head/foot}{fg=white}
-\setbeamercolor{frame number}{fg=white}
+% 语义状态色 / Semantic status colors
+\definecolor{sduAlert}{HTML}{B83A14}     % 警示（暖赭红）/ Alert
+\definecolor{sduExample}{HTML}{0F6E4A}   % 示例（青松绿）/ Example
+\definecolor{sduProofBar}{HTML}{8C95A1}  % 证明块竖条（中性石板灰）/ Proof bar
 
-% 调色板 / Palettes
-\setbeamercolor{palette primary}{use=structure,fg=white,bg=structure.fg}
-\setbeamercolor{palette secondary}{use=structure,fg=white,bg=structure.fg!75!black}
-\setbeamercolor{palette tertiary}{use=structure,fg=white,bg=structure.fg!50!black}
-\setbeamercolor{palette quaternary}{fg=white,bg=structure.fg!50!black}
+% 块背景 tint（与 \sdusetaccent 联动，通过 colorlet 动态派生）
+\ifdefined\ifSDU@blocktinted
+  \ifSDU@blocktinted
+    \colorlet{sduAccentBg}{sduAccent!4!white}
+    \colorlet{sduAlertBg}{sduAlert!5!white}
+    \colorlet{sduExampleBg}{sduExample!5!white}
+  \else
+    \colorlet{sduAccentBg}{sduSurface}
+    \colorlet{sduAlertBg}{sduSurface}
+    \colorlet{sduExampleBg}{sduSurface}
+  \fi
+\else
+  \colorlet{sduAccentBg}{sduAccent!4!white}
+  \colorlet{sduAlertBg}{sduAlert!5!white}
+  \colorlet{sduExampleBg}{sduExample!5!white}
+\fi
+\colorlet{sduProofBg}{sduSurface}
+\colorlet{sduSectionBg}{sduAccent!5!white}
+\colorlet{sduSectionGhost}{sduAccent!14!white}
 
-% 标题类元素 / Title-like elements
-\setbeamercolor{titlelike}{parent=palette primary}
+% 现代亮色代码卡片与语法配色 / Light minimalist code card & syntax palette
+\definecolor{sduCodeBg}{HTML}{F8F9FB}      % 柔和冷白卡片底
+\definecolor{sduCodeHeader}{HTML}{F0F2F6}  % 极淡顶栏底
+\definecolor{sduCodeBorder}{HTML}{E1E5EC}  % 细外框与顶栏分隔线
+\definecolor{sduCodeKw}{HTML}{9B1B26}      % 关键字（山大红）
+\definecolor{sduCodeFn}{HTML}{5A3EA8}      % 函数 / 类名（克制紫）
+\definecolor{sduCodeType}{HTML}{0F6B7A}    % 内置 / 类型（深青）
+\definecolor{sduCodePre}{HTML}{9A5510}     % 预处理 / 装饰器（暖琥珀）
+\definecolor{sduCodeStr}{HTML}{1E6B4B}     % 字符串（森林绿）
+\definecolor{sduCodeDoc}{HTML}{63707E}     % 文档字符串（柔和灰）
+\definecolor{sduCodeNum}{HTML}{B84A14}     % 数字字面量（暖橘褐）
+\definecolor{sduCodeCom}{HTML}{7B8490}     % 注释（石板灰）
+\definecolor{sduCodeOp}{HTML}{4B5563}      % 运算符
+\definecolor{sduCodeLineNo}{HTML}{9AA3AF}  % 行号
+\definecolor{sduCodeEmph}{HTML}{B83A14}
 
-% 块标题 / Block titles
-\setbeamercolor{block title}{bg=peaking,fg=white}
-\setbeamercolor*{block title example}{use={normal text,example text},bg=white,fg=peaking}
+% 6 色学术数据可视化色板 / 6-color academic data visualization palette
+\colorlet{sduPlot1}{sduAccent}
+\definecolor{sduPlot2}{HTML}{255C99}   % 深海蓝 / Deep academic blue
+\definecolor{sduPlot3}{HTML}{0F6E4A}   % 青松绿 / Pine green
+\definecolor{sduPlot4}{HTML}{C26A1B}   % 暖琥珀 / Warm amber
+\definecolor{sduPlot5}{HTML}{5A3EA8}   % 学术紫 / Editorial violet
+\definecolor{sduPlot6}{HTML}{646D78}   % 石板灰 / Slate gray
 
-% 分隔线与列表项目 / Separation lines and items
-\setbeamercolor{fine separation line}{}
-\setbeamercolor{item projected}{fg=white}
+% 动态更换强调色命令 / Dynamic accent switcher
+\newcommand{\sdusetaccent}[1]{%
+  \colorlet{sduAccent}{#1}%
+  \colorlet{sduAccentDark}{sduAccent!78!black}%
+  \colorlet{peaking}{sduAccent}%
+  \setbeamercolor{structure}{fg=sduAccent}%
+  \setbeamercolor{item projected}{fg=white,bg=sduAccent}%
+  \setbeamercolor{block title}{fg=sduAccent,bg=sduAccentBg}%
+  \setbeamercolor{title separator}{fg=sduAccent}%
+  \setbeamercolor{progress bar}{fg=sduAccent,bg=sduRule}%
+  \setbeamercolor{section number in toc}{fg=sduAccent}%
+  \@ifpackageloaded{hyperref}{%
+    \hypersetup{citecolor=sduAccent, urlcolor=sduAccentDark}%
+  }{}%
+}
 
-% 侧边栏 / Sidebar
-\setbeamercolor{palette sidebar primary}{use=normal text,fg=normal text.fg}
-\setbeamercolor{palette sidebar quaternary}{use=structure,fg=structure.fg}
-\setbeamercolor{palette sidebar secondary}{use=structure,fg=structure.fg}
-\setbeamercolor{palette sidebar tertiary}{use=normal text,fg=normal text.fg}
-\setbeamercolor{section in sidebar}{fg=brown}
-\setbeamercolor{section in sidebar shaded}{fg=grey}
-\setbeamercolor{separation line}{}
-\setbeamercolor{sidebar}{bg=peaking}
-\setbeamercolor{sidebar}{parent=palette primary}
-\setbeamercolor{structure}{fg=peaking}
-\setbeamercolor{subsection in sidebar}{fg=brown}
-\setbeamercolor{subsection in sidebar shaded}{fg=grey}
+% ---------- 2. Beamer 颜色映射 / Beamer color assignments ----------
+\setbeamercolor{normal text}{fg=sduInk,bg=white}
+\setbeamercolor{structure}{fg=sduAccent}
+\setbeamercolor{alerted text}{fg=sduAlert}
+\setbeamercolor{example text}{fg=sduExample}
+
+% 帧标题与页脚 / Frame title & footline
+\setbeamercolor{frametitle}{fg=sduInk,bg=white}
+\setbeamercolor{framesubtitle}{fg=sduMuted}
+\setbeamercolor{footline}{fg=sduMuted,bg=white}
+\setbeamercolor{page number in head/foot}{fg=sduMuted}
+\setbeamercolor{progress bar}{fg=sduAccent,bg=sduRule}
+\setbeamercolor{title separator}{fg=sduAccent}
+
+% 标题页 / Title page
+\setbeamercolor{title}{fg=sduInk}
+\setbeamercolor{subtitle}{fg=sduMuted}
+\setbeamercolor{author}{fg=sduInk}
+\setbeamercolor{institute}{fg=sduMuted}
+\setbeamercolor{date}{fg=sduMuted}
+
+% 章节页与强调页 / Section & standout pages
+\setbeamercolor{section title}{fg=sduInk}
+\setbeamercolor{standout}{fg=white,bg=sduDark}
+
+% 块环境 / Blocks
+\setbeamercolor{block title}{fg=sduAccent,bg=sduAccentBg}
+\setbeamercolor{block body}{fg=sduInk,bg=sduAccentBg}
+\setbeamercolor{block title alerted}{fg=sduAlert,bg=sduAlertBg}
+\setbeamercolor{block body alerted}{fg=sduInk,bg=sduAlertBg}
+\setbeamercolor{block title example}{fg=sduExample,bg=sduExampleBg}
+\setbeamercolor{block body example}{fg=sduInk,bg=sduExampleBg}
+
+% 目录、列表、图注、脚注与参考文献 / TOC, lists, captions, footnotes, bibliography
+\setbeamercolor{section in toc}{fg=sduInk}
+\setbeamercolor{section number in toc}{fg=sduAccent}
+\setbeamercolor{subsection in toc}{fg=sduMuted}
+\setbeamercolor{item}{fg=sduAccent}
+\setbeamercolor{subitem}{fg=sduMuted}
+\setbeamercolor{item projected}{fg=white,bg=sduAccent}
+\setbeamercolor{caption name}{fg=sduMuted}
+\setbeamercolor{footnote}{fg=sduMuted}
+\setbeamercolor{bibliography item}{fg=sduAccent}
+\setbeamercolor{bibliography entry author}{fg=sduInk}
+\setbeamercolor{bibliography entry title}{fg=sduInk}
+\setbeamercolor{bibliography entry note}{fg=sduMuted}
 
 \mode<all>

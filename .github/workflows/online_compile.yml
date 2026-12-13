@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - dev
 
 jobs:
   build:
@@ -17,10 +18,10 @@ jobs:
         uses: awalsh128/cache-apt-pkgs-action@latest
         with:
           packages: >-
-            texlive-latex-base texlive-xetex texlive-extra-utils
-            texlive-fonts-recommended texlive-fonts-extra lmodern
-            texlive-latex-extra biber fontconfig latex-cjk-all
-            texlive-pstricks texlive-bibtex-extra texlive-science
+            texlive-latex-base texlive-luatex texlive-lang-japanese
+            texlive-extra-utils texlive-fonts-recommended texlive-fonts-extra
+            lmodern texlive-latex-extra texlive-pictures biber fontconfig
+            texlive-bibtex-extra texlive-science fonts-noto-cjk
 
       - name: Reconfigure tex-common
         run: |
@@ -31,25 +32,10 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y latexmk
 
-      - name: Install Custom Fonts
+      - name: Refresh Font Cache & Check Fonts
         run: |
-          set -e
-          # 安装 Microsoft 字体 (包括 Arial)
-          echo "ttf-mscorefonts-installer \
-            msttcorefonts/accepted-mscorefonts-eula select true" \
-            | sudo debconf-set-selections
-          sudo apt-get install -y ttf-mscorefonts-installer
-
-          # 复制字体文件到系统字体目录 (假设字体文件在仓库的 fonts/ 目录下)
-          sudo mkdir -p /usr/share/fonts/opentype/custom-fonts
-          cp fonts/*.ttf /usr/share/fonts/opentype/custom-fonts/
-
-          # 更新字体缓存
           sudo fc-cache -f
-
-      - name: Check Font List
-        run: |
-          fc-list | grep -iE 'lxgw|sarasa|arial|times'
+          fc-list | grep -iE 'noto sans cjk|fira' || true
 
       - name: Clean Auxiliary Files
         run: |
@@ -62,8 +48,34 @@ jobs:
             echo "Error: slide.tex not found."
             exit 1
           fi
-          # latexmk 读取 .latexmkrc：xelatex -> biber -> 重复编译直至收敛
+          # latexmk 读取 .latexmkrc：lualatex -> biber -> 重复编译直至收敛
           latexmk slide.tex
+          if grep -qE "LaTeX Error|Missing character" slide.log; then
+            echo "Found LaTeX errors or missing characters in slide.log:"
+            grep -E "LaTeX Error|Missing character" slide.log
+            exit 1
+          fi
+
+      - name: Run theme option regression smoke test
+        run: |
+          set -e
+          mkdir -p /tmp/sdu-reg
+          cat > /tmp/sdu-reg/reg.tex <<'EOF'
+          \documentclass[aspectratio=169]{beamer}
+          \usetheme[border, sectionpage=accent, standout=dark, progressbar=frametitle, block=gray, mathfont=cm, lang=en]{SDU}
+          \sdusetaccent{teal!70!black}
+          \sdulogo{nonexistent.pdf}
+          \title{CI Regression}
+          \begin{document}
+          \begin{frame}[plain,noframenumbering]\titlepage\end{frame}
+          \section{Sec}
+          \begin{frame}{Test}\begin{block}{B}Ok\end{block}\end{frame}
+          \begin{frame}[standout]Done\end{frame}
+          \makethanks{Thanks!}
+          \end{document}
+          EOF
+          TEXINPUTS="$PWD//:" lualatex -interaction=nonstopmode -output-directory=/tmp/sdu-reg /tmp/sdu-reg/reg.tex
+          TEXINPUTS="$PWD//:" lualatex -interaction=nonstopmode -output-directory=/tmp/sdu-reg /tmp/sdu-reg/reg.tex
 
       - name: Upload PDF as artifact
         uses: actions/upload-artifact@v4
