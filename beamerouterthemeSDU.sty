@@ -1,0 +1,144 @@
+% beamerouterthemeSDU.sty — SDU Beamer 外部主题 / SDU Beamer outer theme
+% 用法 / Usage: \useoutertheme{SDU}（\usetheme{SDU} 已自动加载）
+% 负责：页边距、去导航条、frametitle、可配置页脚、防溢出进度条、自适应 [border]
+\mode<presentation>
+
+% ---------- 1. 用户配置接口 / User configuration hooks ----------
+\newcommand{\SDU@logo}{}
+\IfFileExists{img/Example/SDU.pdf}{%
+  \renewcommand{\SDU@logo}{img/Example/SDU.pdf}%
+}{%
+  \IfFileExists{img/Example/SDU.eps}{%
+    \renewcommand{\SDU@logo}{img/Example/SDU.eps}%
+  }{}%
+}
+\newcommand{\sdulogo}[1]{\renewcommand{\SDU@logo}{#1}}
+
+\ifdefined\ifSDU@langzh
+  \ifSDU@langzh
+    \newcommand{\SDU@foottext}{山东大学}
+  \else
+    \newcommand{\SDU@foottext}{Shandong University}
+  \fi
+\else
+  \newcommand{\SDU@foottext}{山东大学}
+\fi
+\newcommand{\sdufoottext}[1]{\renewcommand{\SDU@foottext}{#1}}
+
+% 深色页面标记（用于自适应反色边框）/ Dark frame flag for adaptive border
+\newif\ifSDU@darkframe
+
+% ---------- 2. 版面边距与导航清理 / Margins & chrome removal ----------
+\setbeamersize{text margin left=0.85cm, text margin right=0.85cm}
+\setbeamertemplate{headline}{}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{sidebar left}{}
+\setbeamertemplate{sidebar right}{}
+
+% ---------- 3. 进度条绘制（带宽度截断保护）/ Clamped progress bar ----------
+\newdimen\SDU@progresslen
+\newcommand{\SDU@calcprogress}[1]{%
+  % #1 = total width
+  \SDU@progresslen=0pt\relax
+  \ifnum\inserttotalframenumber>0\relax
+    \ifnum\insertframenumber>\inserttotalframenumber\relax
+      \SDU@progresslen=#1\relax
+    \else
+      \ifnum\insertframenumber>0\relax
+        \SDU@progresslen=\dimexpr#1*\insertframenumber/\inserttotalframenumber\relax
+      \fi
+    \fi
+  \fi
+}
+
+\newcommand{\SDU@drawprogressbar}[3]{%
+  % #1 = width, #2 = track height, #3 = bar height
+  \SDU@calcprogress{#1}%
+  \hbox to #1{%
+    \rlap{\usebeamercolor[bg]{progress bar}\rule{#1}{#2}}%
+    \rlap{\usebeamercolor[fg]{progress bar}\rule{\SDU@progresslen}{#3}}%
+    \hss
+  }%
+}
+
+% ---------- 4. 帧标题 / Frame title ----------
+\setbeamertemplate{frametitle}{%
+  \vskip 0.55em%
+  {\usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}\insertframetitle\par}%
+  \ifx\insertframesubtitle\@empty\else
+    \vskip 0.15em%
+    {\usebeamerfont{framesubtitle}\usebeamercolor[fg]{framesubtitle}\insertframesubtitle\par}%
+  \fi
+  \vskip 0.28em%
+  \nointerlineskip
+  \ifdefstring{\SDU@progressbar}{frametitle}{%
+    \SDU@drawprogressbar{\textwidth}{0.6pt}{1.2pt}\par
+  }{%
+    {\usebeamercolor[fg]{title separator}\rule{\textwidth}{0.8pt}\par}%
+  }%
+}
+
+% ---------- 5. 页脚与底部进度条 / Footline & bottom progress bar ----------
+\setbeamertemplate{footline}{%
+  \hbox to \paperwidth{%
+    \hspace*{0.85cm}%
+    {\usebeamerfont{footline}\usebeamercolor[fg]{footline}%
+     \ifdefempty{\SDU@logo}{}{%
+       \IfFileExists{\SDU@logo}{%
+         \raisebox{-0.38ex}{\includegraphics[height=2.2ex]{\SDU@logo}}%
+         \ifdefempty{\SDU@foottext}{%
+           \ifx\insertshorttitle\@empty\else\hspace{0.55em}\fi
+         }{\hspace{0.55em}}%
+       }{}%
+     }%
+     \ifdefempty{\SDU@foottext}{}{%
+       {\color{sduInk!72!white}\SDU@foottext}%
+     }%
+     \ifx\insertshorttitle\@empty\else
+       \ifdefempty{\SDU@foottext}{}{%
+         {\color{sduRule}\hspace{0.55em}\vrule width 0.5pt height 1.25ex depth 0.15ex\hspace{0.55em}}%
+       }%
+       {\color{sduMuted!85!white}\insertshorttitle}%
+     \fi}%
+    \hfill
+    {\usebeamerfont{page number in head/foot}%
+     \usebeamercolor[fg]{page number in head/foot}%
+     \ifdefstring{\SDU@numbering}{fraction}{%
+       {\bfseries\color{sduInk!78!white}\insertframenumber}%
+       {\color{sduMuted!75!white}\,/\,\inserttotalframenumber}%
+     }{%
+       \ifdefstring{\SDU@numbering}{counter}{%
+         {\bfseries\color{sduInk!78!white}\insertframenumber}%
+       }{}%
+     }}%
+    \hspace*{0.85cm}%
+  }%
+  \vskip 4.5pt%
+  \nointerlineskip
+  \ifdefstring{\SDU@progressbar}{bottom}{%
+    \SDU@drawprogressbar{\paperwidth}{0.6pt}{1.5pt}%
+  }{}%
+}
+
+% ---------- 6. 自适应页面边框 / Adaptive page border ([border]) ----------
+\ifdefined\ifSDU@border
+  \ifSDU@border
+    \setbeamertemplate{background}{%
+      \begin{tikzpicture}[remember picture, overlay]
+        \ifSDU@darkframe
+          \draw[color=white!28!sduDark, line width=1.4pt]
+            ([xshift=3pt, yshift=-3pt]current page.north west)
+            rectangle
+            ([xshift=-3pt, yshift=3pt]current page.south east);
+        \else
+          \draw[color=sduInk, line width=1.4pt]
+            ([xshift=3pt, yshift=-3pt]current page.north west)
+            rectangle
+            ([xshift=-3pt, yshift=3pt]current page.south east);
+        \fi
+      \end{tikzpicture}%
+    }
+  \fi
+\fi
+
+\mode<all>

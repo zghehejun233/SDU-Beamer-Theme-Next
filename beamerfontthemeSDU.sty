@@ -1,0 +1,144 @@
+% beamerfontthemeSDU.sty — SDU Beamer 字体主题 / SDU Beamer font theme
+% 用法 / Usage: \usefonttheme{SDU}（\usetheme{SDU} 已自动加载）
+% 特性：跨平台字体自动回退、中西文比例对齐（Scale=0.92）、Fira Math 协调数学字体
+\mode<presentation>
+
+\RequirePackage{iftex}
+
+% ---------- 1. 字体加载与跨平台探测 / Font loading & cross-platform fallback ----------
+\newif\ifSDU@loadfonts \SDU@loadfontstrue
+\ifdefined\ifSDU@nofonts
+  \ifSDU@nofonts \SDU@loadfontsfalse \fi
+\fi
+
+\ifSDU@loadfonts
+  \newif\ifSDU@usefira \SDU@usefiratrue
+  \ifdefined\ifSDU@mathfira
+    \ifSDU@mathfira \SDU@usefiratrue \else \SDU@usefirafalse \fi
+  \fi
+
+  \ifSDU@usefira
+    \usefonttheme{professionalfonts}
+  \fi
+
+  \RequirePackage{fontspec}
+
+  % 数学字体：Fira Math 与无衬线正文协调，缺失时回退默认 CM
+  \ifSDU@usefira
+    \RequirePackage{unicode-math}
+    \IfFontExistsTF{Fira Math}{%
+      \setmathfont{Fira Math}%
+    }{%
+      \PackageWarning{beamerfontthemeSDU}{Fira Math not found; using default math font}%
+    }%
+  \fi
+
+  % 拉丁字体探测：Fira Sans / Fira Mono 优先
+  \IfFontExistsTF{Fira Sans}{%
+    \setsansfont{Fira Sans}%
+    \setmainfont{Fira Sans}%
+  }{%
+    \IfFontExistsTF{Inter}{%
+      \setsansfont{Inter}%
+      \setmainfont{Inter}%
+    }{%
+      \IfFontExistsTF{Helvetica Neue}{%
+        \setsansfont{Helvetica Neue}%
+        \setmainfont{Helvetica Neue}%
+      }{%
+        \PackageWarning{beamerfontthemeSDU}{Fira Sans/Inter/Helvetica Neue not found; using default Latin sans}%
+      }%
+    }%
+  }%
+
+  \IfFontExistsTF{Fira Mono}{%
+    \setmonofont{Fira Mono}[Scale=0.90]%
+  }{%
+    \IfFontExistsTF{JetBrains Mono}{%
+      \setmonofont{JetBrains Mono}[Scale=0.88]%
+    }{}%
+  }%
+
+  % 中文字体跨平台探测（LuaLaTeX 用 luatexja-fontspec，XeLaTeX 用 xeCJK）
+  \newcommand{\SDU@cjkfont}{}
+  \newcommand{\SDU@cjkopt}{Scale=0.92}
+  \IfFontExistsTF{Noto Sans CJK SC}{%
+    \renewcommand{\SDU@cjkfont}{Noto Sans CJK SC}%
+  }{%
+    \IfFontExistsTF{Source Han Sans SC}{%
+      \renewcommand{\SDU@cjkfont}{Source Han Sans SC}%
+    }{%
+      \IfFontExistsTF{PingFang SC}{%
+        \renewcommand{\SDU@cjkfont}{PingFang SC}%
+      }{%
+        \IfFontExistsTF{Microsoft YaHei}{%
+          \renewcommand{\SDU@cjkfont}{Microsoft YaHei}%
+        }{%
+          \IfFontExistsTF{FandolHei}{%
+            \renewcommand{\SDU@cjkfont}{FandolHei}%
+            \renewcommand{\SDU@cjkopt}{Scale=0.92,BoldFont=FandolHei-Bold}%
+          }{}%
+        }%
+      }%
+    }%
+  }%
+
+  \newcommand{\SDU@cjkmonofont}{}
+  \IfFontExistsTF{Noto Sans Mono CJK SC}{%
+    \renewcommand{\SDU@cjkmonofont}{Noto Sans Mono CJK SC}%
+  }{%
+    \IfFontExistsTF{Sarasa Mono SC}{%
+      \renewcommand{\SDU@cjkmonofont}{Sarasa Mono SC}%
+    }{%
+      \edef\SDU@cjkmonofont{\SDU@cjkfont}%
+    }%
+  }%
+
+  \ifLuaTeX
+    \RequirePackage{luatexja-fontspec}
+    \ifdefempty{\SDU@cjkfont}{}{%
+      \expandafter\setmainjfont\expandafter[\SDU@cjkopt]{\SDU@cjkfont}%
+      \expandafter\setsansjfont\expandafter[\SDU@cjkopt]{\SDU@cjkfont}%
+    }%
+    \ifdefempty{\SDU@cjkmonofont}{}{%
+      \setmonojfont[Scale=0.90]{\SDU@cjkmonofont}%
+    }%
+  \else\ifXeTeX
+    \RequirePackage{xeCJK}
+    \ifdefempty{\SDU@cjkfont}{}{%
+      \expandafter\setCJKmainfont\expandafter[\SDU@cjkopt]{\SDU@cjkfont}%
+      \expandafter\setCJKsansfont\expandafter[\SDU@cjkopt]{\SDU@cjkfont}%
+    }%
+    \ifdefempty{\SDU@cjkmonofont}{}{%
+      \setCJKmonofont[Scale=0.90]{\SDU@cjkmonofont}%
+    }%
+  \fi\fi
+\fi
+
+% ---------- 2. 排版层级与行距 / Typographic hierarchy & leading ----------
+\linespread{1.15}
+
+\setbeamerfont{title}{size=\fontsize{26}{32},series=\bfseries}
+\setbeamerfont{subtitle}{size=\fontsize{13}{18},series=\normalfont}
+\setbeamerfont{author}{size=\normalsize,series=\bfseries}
+\setbeamerfont{institute}{size=\small,series=\normalfont}
+\setbeamerfont{date}{size=\small,series=\normalfont}
+
+\setbeamerfont{frametitle}{size=\fontsize{17}{21},series=\bfseries}
+\setbeamerfont{framesubtitle}{size=\small,series=\normalfont}
+\setbeamerfont{page number in head/foot}{size=\scriptsize,series=\normalfont}
+\setbeamerfont{footline}{size=\scriptsize,series=\normalfont}
+
+\setbeamerfont{section in toc}{size=\normalsize,series=\bfseries}
+\setbeamerfont{subsection in toc}{size=\small,series=\normalfont}
+
+\setbeamerfont{block title}{size=\normalsize,series=\bfseries}
+\setbeamerfont{block body}{size=\small,series=\normalfont}
+\setbeamerfont{block body alerted}{size=\small,series=\normalfont}
+\setbeamerfont{block body example}{size=\small,series=\normalfont}
+
+\setbeamerfont{caption}{size=\footnotesize}
+\setbeamerfont{caption name}{series=\bfseries}
+\setbeamerfont{footnote}{size=\footnotesize}
+
+\mode<all>
